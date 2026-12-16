@@ -18,6 +18,3 @@ Then open http://127.0.0.1:5000
 
 ## Author
 Ramanugula Rama Sai Durga - Full Stack Development Intern, VeridantAI
-
-## Author
-Ramanugula Rama Sai Durga - Full Stack Development Intern, VeridantAI
