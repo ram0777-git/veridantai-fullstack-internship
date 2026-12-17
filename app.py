@@ -1,18 +1,18 @@
-﻿from flask import Flask, jsonify, render_template
+﻿from flask import Flask
+from models import db
+from routes import bp
 
-app = Flask(__name__)
+def create_app():
+    app = Flask(__name__)
+    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///students.db"
+    app.config["SECRET_KEY"] = "dev-secret-change-me"
+    db.init_app(app)
+    app.register_blueprint(bp)
+    with app.app_context():
+        db.create_all()
+    return app
 
-@app.route("/")
-def home():
-    return render_template("index.html")
-
-@app.route("/api/profile")
-def profile():
-    return jsonify({
-        "name": "Ramanugula Rama Sai Durga",
-         "college": "Raghu Engineering College",
-        "skills": ["HTML", "CSS", "Python", "JavaScript"]
-    })
+app = create_app()
 
 if __name__ == "__main__":
     app.run(debug=True)
