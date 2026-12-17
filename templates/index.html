@@ -1,17 +1,8 @@
-﻿<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Intern Profile</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <main class="card">
-    <h1>Intern Profile</h1>
-    <p class="intro">Hi! I'm a Full Stack Development intern at VeridantAI.</p>
-    <div id="profile">Loading...</div>
-  </main>
-  <script src="{{ url_for('static', filename='script.js') }}"></script>
-</body>
-</html>
+﻿{% extends "base.html" %}
+{% block title %}Intern Profile{% endblock %}
+{% block content %}
+<h1>Intern Profile</h1>
+<p class="intro">Hi! I'm a Full Stack Development intern at VeridantAI.</p>
+<div id="profile">Loading...</div>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% endblock %}

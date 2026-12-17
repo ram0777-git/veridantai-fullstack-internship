@@ -28,3 +28,21 @@ h1 { color: #1a56db; margin-top: 0; }
 @media (max-width: 480px) {
   .card { padding: 16px; }
 }
+
+.page { width: 100%; max-width: 800px; }
+.nav { display: flex; gap: 16px; padding: 12px 0; }
+.nav a { color: #1a56db; text-decoration: none; font-weight: bold; }
+.card.wide { max-width: 100%; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 8px; border-bottom: 1px solid #e5e7eb; font-size: 14px; }
+form.stack label { display: block; margin-top: 12px; font-weight: bold; }
+form.stack input { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; }
+.btn { background: #1a56db; color: #fff; border: 0; padding: 8px 14px; border-radius: 6px; cursor: pointer; text-decoration: none; font-size: 14px; display: inline-block; }
+.btn.danger { background: #dc2626; }
+.flash { padding: 10px; border-radius: 6px; margin-bottom: 12px; }
+.flash.success { background: #dcfce7; }
+.flash.error { background: #fee2e2; }
+.inline { display: inline; }
+.search { display: flex; gap: 8px; margin-bottom: 12px; }
+.search input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; }

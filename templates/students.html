@@ -1,0 +1,30 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h1>Students</h1>
+<form class="search" method="get">
+  <input type="text" name="q" placeholder="Search by name" value="{{ q }}">
+  <button class="btn" type="submit">Search</button>
+</form>
+<div class="table-wrap">
+  <table>
+    <tr><th>ID</th><th>Name</th><th>Email</th><th>College</th><th>Branch</th><th>Actions</th></tr>
+    {% for s in students %}
+    <tr>
+      <td>{{ s.id }}</td>
+      <td>{{ s.name }}</td>
+      <td>{{ s.email }}</td>
+      <td>{{ s.college }}</td>
+      <td>{{ s.branch }}</td>
+      <td>
+        <a class="btn" href="{{ url_for('main.edit_student', student_id=s.id) }}">Edit</a>
+        <form class="inline" method="post" action="{{ url_for('main.delete_student', student_id=s.id) }}" onsubmit='return confirm({{ ("Delete " ~ s.name ~ "?")|tojson }});'>
+          <button class="btn danger" type="submit">Delete</button>
+        </form>
+      </td>
+    </tr>
+    {% else %}
+    <tr><td colspan="6">No students found.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

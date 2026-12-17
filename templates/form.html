@@ -1,0 +1,15 @@
+﻿{% extends "base.html" %}
+{% block content %}
+<h1>{{ "Edit" if student else "Add" }} Student</h1>
+{% for e in errors %}
+  <div class="flash error">{{ e }}</div>
+{% endfor %}
+<form class="stack" method="post">
+  <label>Name <input type="text" name="name" value="{{ form.get('name', '') }}"></label>
+  <label>Email <input type="text" name="email" value="{{ form.get('email', '') }}"></label>
+  <label>College <input type="text" name="college" value="{{ form.get('college', '') }}"></label>
+  <label>Branch <input type="text" name="branch" value="{{ form.get('branch', '') }}"></label>
+  <p><button class="btn" type="submit">{{ "Update" if student else "Save" }}</button>
+  <a class="btn danger" href="{{ url_for('main.list_students') }}">Cancel</a></p>
+</form>
+{% endblock %}
