@@ -18,3 +18,13 @@ Then open http://127.0.0.1:5000
 
 ## Author
 Ramanugula Rama Sai Durga - Full Stack Development Intern, VeridantAI
+## Day 2 - Student Registration (CRUD)
+Install: pip install -r requirements.txt, then run python app.py.
+
+### Routes
+- /students : list and search by name (?q=)
+- /students/add : add a student
+- /students/<id>/edit : edit a student
+- /students/<id>/delete : delete (POST, asks confirmation)
+- GET /api/students : all students as JSON
+- POST /api/students : add a student from JSON
