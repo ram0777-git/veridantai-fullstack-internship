@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}Page not found{% endblock %}
+{% block content %}
+<h1>Page not found</h1>
+<p>Sorry, we could not find the page you were looking for.</p>
+<p><a class="btn" href="{{ url_for('main.list_students') }}">Back to students</a></p>
+{% endblock %}

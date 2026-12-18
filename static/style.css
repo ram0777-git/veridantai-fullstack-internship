@@ -53,3 +53,6 @@ form.stack input { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid
 .nav form { display: inline; margin: 0; }
 .linklike { background: none; border: 0; padding: 0; color: #1a56db; font-weight: bold; font-size: 1em; font-family: inherit; cursor: pointer; }
 .muted { color: #64748b; font-size: 14px; }
+
+.pager { display: flex; gap: 12px; align-items: center; margin-top: 16px; flex-wrap: wrap; }
+.btn.disabled { background: #94a3b8; pointer-events: none; }

@@ -1,10 +1,11 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 {% block content %}
 <h1>Students</h1>
 <form class="search" method="get">
   <input type="text" name="q" placeholder="Search by name" value="{{ q }}">
   <button class="btn" type="submit">Search</button>
 </form>
+<p class="muted">{{ pagination.total }} student(s) found</p>
 <div class="table-wrap">
   <table>
     <tr><th>ID</th><th>Name</th><th>Email</th><th>College</th><th>Branch</th><th>Actions</th></tr>
@@ -26,5 +27,18 @@
     <tr><td colspan="6">No students found.</td></tr>
     {% endfor %}
   </table>
+</div>
+<div class="pager">
+  {% if pagination.has_prev %}
+    <a class="btn" href="{{ url_for('main.list_students', page=pagination.prev_num, q=q or None) }}">Previous</a>
+  {% else %}
+    <span class="btn disabled">Previous</span>
+  {% endif %}
+  <span>Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
+  {% if pagination.has_next %}
+    <a class="btn" href="{{ url_for('main.list_students', page=pagination.next_num, q=q or None) }}">Next</a>
+  {% else %}
+    <span class="btn disabled">Next</span>
+  {% endif %}
 </div>
 {% endblock %}
