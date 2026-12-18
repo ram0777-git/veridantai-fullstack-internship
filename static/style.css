@@ -46,3 +46,10 @@ form.stack input { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid
 .inline { display: inline; }
 .search { display: flex; gap: 8px; margin-bottom: 12px; }
 .search input { flex: 1; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+
+.nav { flex-wrap: wrap; align-items: center; }
+.nav .spacer { margin-left: auto; }
+.nav .who { color: #334155; }
+.nav form { display: inline; margin: 0; }
+.linklike { background: none; border: 0; padding: 0; color: #1a56db; font-weight: bold; font-size: 1em; font-family: inherit; cursor: pointer; }
+.muted { color: #64748b; font-size: 14px; }

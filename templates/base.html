@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -12,6 +12,16 @@
       <a href="{{ url_for('main.home') }}">Profile</a>
       <a href="{{ url_for('main.list_students') }}">Students</a>
       <a href="{{ url_for('main.add_student') }}">Add Student</a>
+      <span class="spacer"></span>
+      {% if current_user.is_authenticated %}
+        <span class="who">Hi, {{ current_user.name }}</span>
+        <form method="post" action="{{ url_for('auth.logout') }}">
+          <button type="submit" class="linklike">Logout</button>
+        </form>
+      {% else %}
+        <a href="{{ url_for('auth.login') }}">Login</a>
+        <a href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
     </nav>
     <main class="card wide">
       {% with messages = get_flashed_messages(with_categories=true) %}
