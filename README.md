@@ -34,3 +34,4 @@ Install: pip install -r requirements.txt, then run python app.py.
 ![Add student](screenshots/add.png)
 ![Edit student](screenshots/edit.png)
 ![API response](screenshots/api.png)
+![Profile page](screenshots/profile.png)
