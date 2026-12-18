@@ -28,3 +28,9 @@ Install: pip install -r requirements.txt, then run python app.py.
 - /students/<id>/delete : delete (POST, asks confirmation)
 - GET /api/students : all students as JSON
 - POST /api/students : add a student from JSON
+
+## Day 2 Screenshots
+![Student list](screenshots/list.png)
+![Add student](screenshots/add.png)
+![Edit student](screenshots/edit.png)
+![API response](screenshots/api.png)
