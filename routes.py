@@ -1,30 +1,8 @@
-﻿import re
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify
 from models import db, Student
+from validators import validate_student
 
 bp = Blueprint("main", __name__)
-FIELDS = ("name", "email", "college", "branch")
-EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
-
-
-def clean(data):
-    return {f: (data.get(f) or "").strip() for f in FIELDS}
-
-
-def validate(data, student_id=None):
-    errors = []
-    values = clean(data)
-    for field, value in values.items():
-        if not value:
-            errors.append(f"{field.capitalize()} is required.")
-    email = values["email"]
-    if email and not EMAIL_RE.match(email):
-        errors.append("Please enter a valid email address.")
-    elif email:
-        existing = Student.query.filter_by(email=email).first()
-        if existing and existing.id != student_id:
-            errors.append("This email is already registered.")
-    return errors
 
 
 @bp.route("/")
@@ -54,9 +32,9 @@ def list_students():
 @bp.route("/students/add", methods=["GET", "POST"])
 def add_student():
     if request.method == "POST":
-        errors = validate(request.form)
+        values, errors = validate_student(request.form)
         if not errors:
-            db.session.add(Student(**clean(request.form)))
+            db.session.add(Student(**values))
             db.session.commit()
             flash("Student added successfully.", "success")
             return redirect(url_for("main.list_students"))
@@ -68,9 +46,9 @@ def add_student():
 def edit_student(student_id):
     student = db.get_or_404(Student, student_id)
     if request.method == "POST":
-        errors = validate(request.form, student.id)
+        values, errors = validate_student(request.form, student.id)
         if not errors:
-            for key, value in clean(request.form).items():
+            for key, value in values.items():
                 setattr(student, key, value)
             db.session.commit()
             flash("Student updated successfully.", "success")
@@ -91,11 +69,10 @@ def delete_student(student_id):
 @bp.route("/api/students", methods=["GET", "POST"])
 def api_students():
     if request.method == "POST":
-        data = request.get_json(silent=True) or {}
-        errors = validate(data)
+        values, errors = validate_student(request.get_json(silent=True))
         if errors:
             return jsonify({"errors": errors}), 400
-        student = Student(**clean(data))
+        student = Student(**values)
         db.session.add(student)
         db.session.commit()
         return jsonify(student.to_dict()), 201
