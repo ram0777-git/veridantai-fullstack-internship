@@ -82,3 +82,7 @@ Any API route can also return 405 or 500.
 
 Deploy (Render): build `pip install -r requirements.txt`, start `gunicorn "app:create_app()"`,
 and set `SECRET_KEY` as an environment variable. Free tier data resets on restart.
+
+
+### Day 4 test results
+![Day 4 pytest output](screenshots/pytest-day4.png)
