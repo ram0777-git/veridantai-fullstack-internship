@@ -39,7 +39,7 @@ Install: pip install -r requirements.txt, then run python app.py.
 ## Day 3 - Login, Protected Routes, Pagination and Tests
 
 ### Configuration
-Set a secret key before running (PowerShell). If it is not set, a development key is used.
+Set a secret key before running (PowerShell). The app will not start without it.
 
     $env:SECRET_KEY = "put-a-long-random-text-here"
 
@@ -62,3 +62,23 @@ The tests use a separate in-memory database, not students.db.
 ![Login](screenshots/login.png)
 ![Paginated list](screenshots/students-page.png)
 ![pytest output](screenshots/pytest.png)
+
+## Day 4 - Complete REST API and Deployment
+
+**Live URL:** ADD_AFTER_DEPLOY
+
+Log in first with a form POST to `/login` (`email`, `password`); the session cookie is then used.
+Student body: `{"name", "email", "college", "branch"}`. API errors are `{"error": "..."}`.
+
+| Method | URL | Login | Request body | Responses |
+|---|---|---|---|---|
+| GET | /api/students?search=&page=&per_page= (max 50) | No | none | 200 {items, page, total, pages}, 400 |
+| GET | /api/students/<id> | No | none | 200, 404 |
+| POST | /api/students | Yes | student | 201, 400, 401 |
+| PUT | /api/students/<id> | Yes | student | 200, 400, 401, 404 |
+| DELETE | /api/students/<id> | Yes | none | 204, 401, 404 |
+
+Any API route can also return 405 or 500.
+
+Deploy (Render): build `pip install -r requirements.txt`, start `gunicorn "app:create_app()"`,
+and set `SECRET_KEY` as an environment variable. Free tier data resets on restart.

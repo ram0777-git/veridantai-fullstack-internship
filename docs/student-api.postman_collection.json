@@ -1,0 +1,126 @@
+{
+  "info": {
+    "name": "Student API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://127.0.0.1:5000"
+    },
+    {
+      "key": "id",
+      "value": "1"
+    }
+  ],
+  "item": [
+    {
+      "name": "1 Register",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/register",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "name",
+              "value": "Demo"
+            },
+            {
+              "key": "email",
+              "value": "demo@example.com"
+            },
+            {
+              "key": "password",
+              "value": "demo12345"
+            },
+            {
+              "key": "confirm",
+              "value": "demo12345"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "2 Login",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/login",
+        "header": [],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "email",
+              "value": "demo@example.com"
+            },
+            {
+              "key": "password",
+              "value": "demo12345"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "3 Create",
+      "request": {
+        "method": "POST",
+        "url": "{{base_url}}/api/students",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha\",\n  \"email\": \"asha@example.com\",\n  \"college\": \"Raghu Engineering College\",\n  \"branch\": \"CSE\"\n}"
+        }
+      }
+    },
+    {
+      "name": "4 List",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/students?search=&page=1&per_page=10",
+        "header": []
+      }
+    },
+    {
+      "name": "5 Get one",
+      "request": {
+        "method": "GET",
+        "url": "{{base_url}}/api/students/{{id}}",
+        "header": []
+      }
+    },
+    {
+      "name": "6 Update",
+      "request": {
+        "method": "PUT",
+        "url": "{{base_url}}/api/students/{{id}}",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Asha\",\n  \"email\": \"asha@example.com\",\n  \"college\": \"Raghu Engineering College\",\n  \"branch\": \"AI\"\n}"
+        }
+      }
+    },
+    {
+      "name": "7 Delete",
+      "request": {
+        "method": "DELETE",
+        "url": "{{base_url}}/api/students/{{id}}",
+        "header": []
+      }
+    }
+  ]
+}
