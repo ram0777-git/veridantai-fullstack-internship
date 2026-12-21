@@ -65,7 +65,7 @@ The tests use a separate in-memory database, not students.db.
 
 ## Day 4 - Complete REST API and Deployment
 
-**Live URL:** ADD_AFTER_DEPLOY
+**Live URL:** https://veridantai-fullstack-internship-pvkk.onrender.com
 
 Log in first with a form POST to `/login` (`email`, `password`); the session cookie is then used.
 Student body: `{"name", "email", "college", "branch"}`. API errors are `{"error": "..."}`.
