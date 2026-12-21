@@ -11,7 +11,7 @@ VALID_STUDENT = {
 def test_get_students_api_returns_200(client):
     response = client.get("/api/students")
     assert response.status_code == 200
-    assert response.get_json() == []
+    assert response.get_json() == {"items": [], "page": 1, "total": 0, "pages": 0}
 
 
 def test_post_valid_student_returns_201(logged_in_client):
@@ -24,14 +24,14 @@ def test_post_bad_email_returns_400(logged_in_client):
     data = dict(VALID_STUDENT, email="not-an-email")
     response = logged_in_client.post("/api/students", json=data)
     assert response.status_code == 400
-    assert "Please enter a valid email address." in response.get_json()["errors"]
+    assert "Please enter a valid email address." in response.get_json()["error"]
 
 
 def test_post_non_text_field_returns_400(logged_in_client):
     data = dict(VALID_STUDENT, name=12345)
     response = logged_in_client.post("/api/students", json=data)
     assert response.status_code == 400
-    assert "Name must be text." in response.get_json()["errors"]
+    assert "Name must be text." in response.get_json()["error"]
 
 
 def test_post_api_while_logged_out_returns_401(client):
