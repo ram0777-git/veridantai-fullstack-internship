@@ -1,4 +1,4 @@
-﻿# VeridantAI Full Stack Internship - Intern Profile App
+# VeridantAI Full Stack Internship - Intern Profile App
 
 A small Flask app with a home page and a JSON profile API.
 
@@ -89,7 +89,7 @@ and set `SECRET_KEY` as an environment variable. Free tier data resets on restar
 
 ## Day 5 - PostgreSQL and a Dynamic Front End
 
-**Live page:** ADD_LIVE_URL/students/live
+**Live page:** https://veridantai-fullstack-internship-pvkk.onrender.com/students/live
 
 - `/students/live` loads students with `fetch()` from `GET /api/students` and updates the table without a page reload: debounced search, Previous/Next, and add, edit and delete through the API.
 - Loading, "No students found" and API error messages are shown on the page. Values are inserted with `textContent`, and the add, edit and delete controls are hidden when you are not logged in (the API still returns 401).
