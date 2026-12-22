@@ -34,6 +34,11 @@ def list_students():
     return render_template("students.html", students=pagination.items, pagination=pagination, q=q)
 
 
+@bp.route("/students/live")
+def live_students():
+    return render_template("live.html")
+
+
 @bp.route("/students/add", methods=["GET", "POST"])
 @login_required
 def add_student():
