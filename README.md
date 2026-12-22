@@ -86,3 +86,25 @@ and set `SECRET_KEY` as an environment variable. Free tier data resets on restar
 
 ### Day 4 test results
 ![Day 4 pytest output](screenshots/pytest-day4.png)
+
+## Day 5 - PostgreSQL and a Dynamic Front End
+
+**Live page:** ADD_LIVE_URL/students/live
+
+- `/students/live` loads students with `fetch()` from `GET /api/students` and updates the table without a page reload: debounced search, Previous/Next, and add, edit and delete through the API.
+- Loading, "No students found" and API error messages are shown on the page. Values are inserted with `textContent`, and the add, edit and delete controls are hidden when you are not logged in (the API still returns 401).
+
+### Environment variables
+| Name | Needed | Meaning |
+|---|---|---|
+| `SECRET_KEY` | Always | Long random text. The app will not start without it. |
+| `DATABASE_URL` | On the live site | PostgreSQL connection string. If it is not set, local SQLite is used (development and tests only). Never commit it. |
+| `PYTHON_VERSION` | On Render | `3.12.10` |
+
+### Run locally
+    pip install -r requirements.txt
+    $env:SECRET_KEY = "put-a-long-random-text-here"
+    python app.py
+
+To use PostgreSQL locally, also set `$env:DATABASE_URL = "your connection string"` first.
+Tests use an in-memory SQLite database: `pytest`
