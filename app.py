@@ -23,10 +23,20 @@ def unauthorized():
     return redirect(url_for("auth.login", next=request.path))
 
 
+def database_url():
+    """DATABASE_URL (PostgreSQL) when set; SQLite only for local development."""
+    url = os.environ.get("DATABASE_URL", "").strip()
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):  # use the psycopg2 driver from requirements.txt
+            url = "postgresql+psycopg2://" + url[len(prefix):]
+    return url or "sqlite:///students.db"
+
+
 def create_app(test_config=None):
     app = Flask(__name__)
     app.config["SECRET_KEY"] = os.environ.get("SECRET_KEY")
-    app.config["SQLALCHEMY_DATABASE_URI"] = "sqlite:///students.db"
+    app.config["SQLALCHEMY_DATABASE_URI"] = database_url()
+    app.config["SQLALCHEMY_ENGINE_OPTIONS"] = {"pool_pre_ping": True}
     if test_config:
         app.config.update(test_config)
 
