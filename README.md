@@ -108,3 +108,57 @@ and set `SECRET_KEY` as an environment variable. Free tier data resets on restar
 
 To use PostgreSQL locally, also set `$env:DATABASE_URL = "your connection string"` first.
 Tests use an in-memory SQLite database: `pytest`
+
+## Day 6 - Courses, Enrolments and Dashboard
+
+The dashboard at `/dashboard` uses fetch() for total students, total courses,
+total enrolments and an outer-joined count for every course, including courses with
+zero enrolments. Logged-in users can add/delete courses and enrol/remove students.
+Anonymous reads are supported, but writes require the existing Flask login.
+The database enforces unique student/course pairs and cascading foreign keys.
+
+![Day 6 table diagram](screenshots/day6-er-diagram.png)
+
+| Method | Route | Login | Success |
+|---|---|---|---|
+| GET | /api/courses | No | 200 array |
+| POST | /api/courses | Yes | 201 object |
+| DELETE | /api/courses/ID | Yes | 204 |
+| POST | /api/enrolments | Yes | 201 object |
+| DELETE | /api/enrolments/ID | Yes | 204 |
+| GET | /api/students/ID/courses | No | 200 array with enrolment_id |
+| GET | /api/dashboard | No | 200 statistics |
+
+Course body: `{"title":"Python Basics","description":"Optional text"}`.
+Enrolment body: `{"student_id":1,"course_id":1}`.
+Errors use `{"error":"message"}` with 400 (bad input), 401 (not logged in),
+404 (missing record), and 409 (duplicate enrolment).
+
+### Local demo (Windows VS Code PowerShell)
+
+Activate the virtual environment, install `python -m pip install -r requirements.txt`,
+then run `python day6_local.py`. Open http://127.0.0.1:5000/dashboard.
+This uses a separate local SQLite file, instance/day6_demo.db, with fictional
+records. It does not touch the original database or any DATABASE_URL from your shell.
+Register and log in with a fictional account to try writes.
+
+Run `python -m pytest -q` (isolated test databases).
+
+### Existing database upgrade / Render
+
+The Alembic chain contains day5_baseline followed by day6_courses.
+For a new database or the exact unversioned Day 5 schema, `python day6_migrate.py`
+verifies the schema, stamps only the baseline when appropriate, then upgrades.
+It rejects unfamiliar or partial unversioned schemas instead of guessing.
+Never stamp head or delete the existing tables. Back up your database first.
+
+For Render, retain the existing SECRET_KEY and persistent DATABASE_URL, and use
+`python day6_migrate.py && gunicorn "app:create_app()"` as the start command,
+or migrate the database explicitly before deploying with the original start command.
+Do not commit any connection URL, password, session cookie or secret.
+Only use fictitious student data.
+
+Live dashboard after successful deployment:
+https://veridantai-fullstack-internship-pvkk.onrender.com/dashboard
+
+Capture real dashboard and pytest screenshots after verifying the live deployment.

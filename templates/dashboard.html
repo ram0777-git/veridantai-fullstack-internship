@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}Course dashboard{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+<section id="day6" data-auth="{{ 'true' if current_user.is_authenticated else 'false' }}">
+    <header class="dash-header">
+        <div><p class="eyebrow">STUDENT MANAGEMENT</p><h1>Course dashboard</h1></div>
+        <button id="refresh" class="btn outline" type="button">Refresh</button>
+    </header>
+    <p id="dash-status" role="status" aria-live="polite">Loading dashboard…</p>
+    <div class="stats">
+        <div><span>Total students</span><strong id="total-students">—</strong></div>
+        <div><span>Total courses</span><strong id="total-courses">—</strong></div>
+        <div><span>Total enrolments</span><strong id="total-enrolments">—</strong></div>
+    </div>
+    <section class="dash-panel">
+        <h2>Enrolments per course</h2>
+        <div id="course-chart">Loading…</div>
+    </section>
+    {% if current_user.is_authenticated %}
+    <div class="management">
+        <section class="dash-panel">
+            <h2>Add course</h2>
+            <form id="course-form" class="dash-form">
+                <label>Course title <input name="title" required maxlength="150" placeholder="Python Basics"></label>
+                <label>Description <input name="description" maxlength="500" placeholder="Optional"></label>
+                <button class="btn" type="submit">Add course</button>
+            </form>
+        </section>
+        <section class="dash-panel">
+            <h2>Enrol a student</h2>
+            <form id="enrol-form" class="dash-form">
+                <label>Student ID <input name="student_id" type="number" min="1" max="2147483647" required></label>
+                <label>Course <select name="course_id" id="course-select" required><option value="">Choose course</option></select></label>
+                <button class="btn" type="submit">Enrol student</button>
+            </form>
+        </section>
+    </div>
+    {% else %}
+    <p class="muted"><a href="{{ url_for('auth.login', next=request.path) }}">Log in</a> to add courses or manage enrolments.</p>
+    {% endif %}
+    <section class="dash-panel">
+        <h2>Available courses</h2>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Title</th><th>Description</th>{% if current_user.is_authenticated %}<th>Action</th>{% endif %}</tr></thead><tbody id="courses-body"><tr><td colspan="{{ 4 if current_user.is_authenticated else 3 }}">Loading…</td></tr></tbody></table></div>
+    </section>
+    <section class="dash-panel">
+        <h2>Find a student's courses</h2>
+        <form id="lookup-form" class="dash-form lookup">
+            <label>Student ID <input name="student_id" type="number" min="1" max="2147483647" required></label>
+            <button class="btn" type="submit">Find courses</button>
+        </form>
+        <div id="lookup-result" aria-live="polite"></div>
+    </section>
+</section>
+<script src="{{ url_for('static', filename='dashboard.js') }}" defer></script>
+{% endblock %}

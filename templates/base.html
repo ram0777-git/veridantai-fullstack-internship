@@ -13,6 +13,7 @@
       <a href="{{ url_for('main.list_students') }}">Students</a>
       <a href="{{ url_for('main.live_students') }}">Live Students</a>
       <a href="{{ url_for('main.add_student') }}">Add Student</a>
+      <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
       <span class="spacer"></span>
       {% if current_user.is_authenticated %}
         <span class="who">Hi, {{ current_user.name }}</span>

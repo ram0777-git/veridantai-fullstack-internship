@@ -1,0 +1,34 @@
+digraph ERD {
+  graph [bgcolor="#f5f8fc", pad=".35", rankdir=TB, nodesep=".55", ranksep=".75", label="Day 6 | Student, course and enrolment schema", labelloc=t, fontname="DejaVu Sans", fontsize=22, fontcolor="#152b48"];
+  node [shape=plain, fontname="DejaVu Sans"];
+  edge [color="#426484", penwidth=1.7, fontname="DejaVu Sans", fontsize=12];
+  student [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#7093bf" BGCOLOR="white">
+      <TR><TD COLSPAN="2" BGCOLOR="#294e83"><FONT COLOR="white"><B>student</B></FONT></TD></TR>
+      <TR><TD ALIGN="LEFT"><B>PK</B></TD><TD ALIGN="LEFT">id : integer</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">name : varchar(100)</TD></TR>
+      <TR><TD>UQ</TD><TD ALIGN="LEFT">email : varchar(120)</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">college, branch</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">created_at : timestamp</TD></TR>
+    </TABLE>>];
+  courses [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#7093bf" BGCOLOR="white">
+      <TR><TD COLSPAN="2" BGCOLOR="#294e83"><FONT COLOR="white"><B>courses</B></FONT></TD></TR>
+      <TR><TD><B>PK</B></TD><TD ALIGN="LEFT">id : integer</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">title : varchar(150)</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">description : varchar(500)</TD></TR>
+    </TABLE>>];
+  enrolments [label=<
+    <TABLE BORDER="1" CELLBORDER="0" CELLSPACING="0" CELLPADDING="9" COLOR="#479a90" BGCOLOR="white">
+      <TR><TD COLSPAN="2" BGCOLOR="#21665e"><FONT COLOR="white"><B>enrolments</B></FONT></TD></TR>
+      <TR><TD><B>PK</B></TD><TD ALIGN="LEFT">id : integer</TD></TR>
+      <TR><TD><B>FK</B></TD><TD ALIGN="LEFT">student_id → student.id</TD></TR>
+      <TR><TD><B>FK</B></TD><TD ALIGN="LEFT">course_id → courses.id</TD></TR>
+      <TR><TD></TD><TD ALIGN="LEFT">enrolled_at : timestamp</TD></TR>
+      <TR><TD COLSPAN="2" BGCOLOR="#e3f4ef"><B>UNIQUE (student_id, course_id)</B></TD></TR>
+      <TR><TD COLSPAN="2">Both foreign keys: ON DELETE CASCADE</TD></TR>
+    </TABLE>>];
+  {rank=same; student; courses}
+  student -> enrolments [arrowtail=tee, arrowhead=crow, dir=both, label="  1 to many"];
+  courses -> enrolments [arrowtail=tee, arrowhead=crow, dir=both, label="  1 to many"];
+}
