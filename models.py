@@ -42,3 +42,33 @@ class User(UserMixin, db.Model):
 
     def check_password(self, password):
         return check_password_hash(self.password_hash, password)
+
+
+class Course(db.Model):
+    __tablename__ = "courses"
+    id = db.Column(db.Integer, primary_key=True)
+    title = db.Column(db.String(150), nullable=False)
+    description = db.Column(db.String(500), nullable=False, default="")
+
+    def to_dict(self):
+        return {"id": self.id, "title": self.title, "description": self.description}
+
+
+class Enrolment(db.Model):
+    __tablename__ = "enrolments"
+    id = db.Column(db.Integer, primary_key=True)
+    student_id = db.Column(db.Integer, db.ForeignKey("student.id", ondelete="CASCADE"),
+                           nullable=False, index=True)
+    course_id = db.Column(db.Integer, db.ForeignKey("courses.id", ondelete="CASCADE"),
+                          nullable=False, index=True)
+    enrolled_at = db.Column(db.DateTime, default=utcnow, nullable=False)
+    __table_args__ = (db.UniqueConstraint("student_id", "course_id", name="uq_student_course"),)
+
+    student = db.relationship("Student", backref=db.backref(
+        "enrolments", cascade="all, delete-orphan", passive_deletes=True))
+    course = db.relationship("Course", backref=db.backref(
+        "enrolments", cascade="all, delete-orphan", passive_deletes=True))
+
+    def to_dict(self):
+        return {"id": self.id, "student_id": self.student_id, "course_id": self.course_id,
+                "enrolled_at": self.enrolled_at.isoformat()}

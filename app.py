@@ -1,11 +1,14 @@
 import os
 from flask import Flask, flash, jsonify, redirect, request, url_for
 from flask_login import LoginManager
+from flask_migrate import Migrate
+from sqlalchemy import event
 from werkzeug.exceptions import HTTPException
 from models import db, User
 from routes import bp as main_bp
 from auth import bp as auth_bp
 
+migrate = Migrate()
 login_manager = LoginManager()
 login_manager.login_view = "auth.login"
 
@@ -46,6 +49,7 @@ def create_app(test_config=None):
         app.config["SECRET_KEY"] = "test-only-key"
 
     db.init_app(app)
+    migrate.init_app(app, db)
     login_manager.init_app(app)
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
@@ -57,7 +61,14 @@ def create_app(test_config=None):
         return error
 
     with app.app_context():
-        db.create_all()
+        if db.engine.dialect.name == "sqlite":
+            @event.listens_for(db.engine, "connect")
+            def enable_foreign_keys(connection, _):
+                cursor = connection.cursor()
+                cursor.execute("PRAGMA foreign_keys=ON")
+                cursor.close()
+        if app.testing:
+            db.create_all()
     return app
 
 
