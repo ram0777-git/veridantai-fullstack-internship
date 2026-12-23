@@ -1,8 +1,9 @@
 import re
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, abort
-from sqlalchemy import or_
+from sqlalchemy import or_, func
+from sqlalchemy.exc import IntegrityError
 from flask_login import login_required, current_user
-from models import db, Student
+from models import db, Student, Course, Enrolment
 from validators import validate_student
 
 bp = Blueprint("main", __name__)
@@ -145,3 +146,102 @@ def not_found(error):
     if request.path.startswith("/api/"):
         return jsonify({"error": "Not found."}), 404
     return render_template("404.html"), 404
+
+
+# Day 6: related tables and dashboard.
+COURSE_ROUTE = "/api/courses/<int(min=1,max=2147483647):course_id>"
+ENROLMENT_ROUTE = "/api/enrolments/<int(min=1,max=2147483647):enrolment_id>"
+
+
+@bp.route("/api/courses", methods=["GET"])
+def list_courses():
+    return jsonify([course.to_dict() for course in Course.query.order_by(Course.id)])
+
+
+@bp.route("/api/courses", methods=["POST"])
+@login_required
+def create_course():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        abort(400, "Expected a JSON object.")
+    title = data.get("title")
+    description = data.get("description", "")
+    if not isinstance(title, str) or not title.strip() or len(title.strip()) > 150 or "\x00" in title:
+        abort(400, "Course title must contain 1 to 150 characters.")
+    if not isinstance(description, str) or len(description) > 500 or "\x00" in description:
+        abort(400, "Description must be text with at most 500 characters.")
+    course = Course(title=title.strip(), description=description.strip())
+    db.session.add(course)
+    db.session.commit()
+    return jsonify(course.to_dict()), 201
+
+
+@bp.route(COURSE_ROUTE, methods=["DELETE"])
+@login_required
+def delete_course(course_id):
+    db.session.delete(db.get_or_404(Course, course_id))
+    db.session.commit()
+    return "", 204
+
+
+@bp.route("/api/enrolments", methods=["POST"])
+@login_required
+def create_enrolment():
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        abort(400, "Expected a JSON object.")
+    student_id, course_id = data.get("student_id"), data.get("course_id")
+    if any(type(i) is not int or not 1 <= i <= 2147483647 for i in (student_id, course_id)):
+        abort(400, "student_id and course_id must be positive integer IDs.")
+    db.get_or_404(Student, student_id)
+    db.get_or_404(Course, course_id)
+    enrolment = Enrolment(student_id=student_id, course_id=course_id)
+    db.session.add(enrolment)
+    try:
+        db.session.commit()
+    except IntegrityError:
+        db.session.rollback()
+        if Enrolment.query.filter_by(student_id=student_id, course_id=course_id).first():
+            abort(409, "Student is already enrolled in this course.")
+        if db.session.get(Student, student_id) is None or db.session.get(Course, course_id) is None:
+            abort(404, "Student or course no longer exists.")
+        raise
+    return jsonify(enrolment.to_dict()), 201
+
+
+@bp.route(ENROLMENT_ROUTE, methods=["DELETE"])
+@login_required
+def remove_enrolment(enrolment_id):
+    db.session.delete(db.get_or_404(Enrolment, enrolment_id))
+    db.session.commit()
+    return "", 204
+
+
+@bp.route("/api/students/<int(min=1,max=2147483647):student_id>/courses")
+def student_courses(student_id):
+    db.get_or_404(Student, student_id)
+    rows = db.session.query(Course, Enrolment.id).join(
+        Enrolment, Course.id == Enrolment.course_id
+    ).filter(Enrolment.student_id == student_id).order_by(Course.id).all()
+    return jsonify([dict(course.to_dict(), enrolment_id=enrolment_id)
+                    for course, enrolment_id in rows])
+
+
+@bp.route("/api/dashboard")
+def dashboard_api():
+    rows = db.session.query(Course.id, Course.title, func.count(Enrolment.id)).outerjoin(
+        Enrolment, Course.id == Enrolment.course_id
+    ).group_by(Course.id, Course.title).order_by(Course.id).all()
+    return jsonify({
+        "total_students": Student.query.count(),
+        "total_courses": Course.query.count(),
+        "total_enrolments": Enrolment.query.count(),
+        "enrolments_per_course": [
+            {"course_id": course_id, "title": title, "count": count} for course_id, title, count in rows
+        ],
+    })
+
+
+@bp.route("/dashboard")
+def dashboard():
+    return render_template("dashboard.html")
