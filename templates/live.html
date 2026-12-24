@@ -2,10 +2,10 @@
 {% block title %}Live Students{% endblock %}
 {% block content %}
 <h1>Students (live)</h1>
-<div id="live" data-logged-in="{{ 'true' if current_user.is_authenticated else 'false' }}">
+<div id="live" data-is-admin="{{ 'true' if current_user.is_authenticated and current_user.is_admin else 'false' }}">
   <input id="search" type="search" placeholder="Search students" aria-label="Search students" autocomplete="off">
   <p id="message" class="flash" role="alert" hidden></p>
-  {% if current_user.is_authenticated %}
+  {% if current_user.is_authenticated and current_user.is_admin %}
   <form id="student-form" class="stack" novalidate>
     <h2 id="form-title">Add student</h2>
     <label>Name <input name="name" maxlength="100"></label>
@@ -16,12 +16,16 @@
     <button class="btn" type="button" id="cancel" hidden>Cancel</button></p>
   </form>
   {% else %}
-  <p class="muted"><a href="{{ url_for('auth.login') }}">Log in</a> to add, edit or delete students.</p>
+  {% if current_user.is_authenticated %}
+  <p class="muted">Viewer access: Read-only permissions.</p>
+  {% else %}
+  <p class="muted"><a href="{{ url_for('auth.login') }}">Log in</a> with an admin account to manage students.</p>
+  {% endif %}
   {% endif %}
   <p id="count" class="muted"></p>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>College</th><th>Branch</th>{% if current_user.is_authenticated %}<th>Actions</th>{% endif %}</tr></thead>
+      <thead><tr><th>ID</th><th>Name</th><th>Email</th><th>College</th><th>Branch</th>{% if current_user.is_authenticated and current_user.is_admin %}<th>Actions</th>{% endif %}</tr></thead>
       <tbody id="rows"></tbody>
     </table>
   </div>

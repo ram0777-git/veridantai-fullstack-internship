@@ -1,11 +1,11 @@
 (() => {
   const root = document.getElementById("live");
-  const loggedIn = root.dataset.loggedIn === "true";
+  const isAdmin = root.dataset.isAdmin === "true";
   const $ = (id) => document.getElementById(id);
   const rows = $("rows"), message = $("message"), form = $("student-form");
   const state = { page: 1, search: "", editingId: null };
   const FIELDS = ["name", "email", "college", "branch"];
-  const COLUMNS = loggedIn ? 6 : 5;
+  const COLUMNS = isAdmin ? 6 : 5;
   let controller = null;
   let timer = null;
 
@@ -57,7 +57,7 @@
         td.textContent = value;
         tr.append(td);
       }
-      if (loggedIn) {
+      if (isAdmin) {
         const td = document.createElement("td");
         td.append(button("Edit", "btn", () => startEdit(s)),
                   " ",
@@ -130,7 +130,7 @@
   $("prev").addEventListener("click", () => { state.page -= 1; load(); });
   $("next").addEventListener("click", () => { state.page += 1; load(); });
 
-  if (loggedIn) {
+  if (isAdmin) {
     $("cancel").addEventListener("click", () => { resetForm(); show("", ""); });
     form.addEventListener("submit", async (e) => {
       e.preventDefault();

@@ -1,4 +1,4 @@
-﻿import csv
+import csv
 import io
 import pytest
 
@@ -167,3 +167,26 @@ def test_csv_export_formula_protection(
     ))
 
     assert rows[1]["Name"] == "'=2+2"
+
+
+def test_live_page_viewer_read_only(viewer_client):
+    response = viewer_client.get("/students/live")
+    assert response.status_code == 200
+    assert b'data-is-admin="false"' in response.data
+    assert b'id="student-form"' not in response.data
+    assert b"Viewer access: Read-only permissions." in response.data
+
+
+def test_live_page_admin_controls(logged_in_client):
+    response = logged_in_client.get("/students/live")
+    assert response.status_code == 200
+    assert b'data-is-admin="true"' in response.data
+    assert b'id="student-form"' in response.data
+    assert b"<th>Actions</th>" in response.data
+
+
+def test_live_page_guest_read_only(client):
+    response = client.get("/students/live")
+    assert response.status_code == 200
+    assert b'data-is-admin="false"' in response.data
+    assert b'id="student-form"' not in response.data
