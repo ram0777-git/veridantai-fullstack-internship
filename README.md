@@ -162,3 +162,14 @@ Live dashboard after successful deployment:
 https://veridantai-fullstack-internship-pvkk.onrender.com/dashboard
 
 Capture real dashboard and pytest screenshots after verifying the live deployment.
+
+## Day 7 - User Roles, Course Search and CSV Export
+
+### Day 6 Migration and Enrolment API
+
+The migration script upgrades the database schema without deleting existing student records. It checks the current database revision and creates the courses and enrolments tables when required.
+
+The enrolment table connects students and courses using foreign keys. A student can join multiple courses, and a course can contain multiple students.
+
+The enrolment API validates student and course IDs before creating a record. A unique constraint prevents duplicate enrolments. Invalid requests return appropriate HTTP error responses.
+
