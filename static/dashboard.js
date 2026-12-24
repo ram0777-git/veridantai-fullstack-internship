@@ -65,7 +65,7 @@ function drawStats(data) {
     }
 }
 
-function drawCourses(courses) {
+function drawCourses(courses, allCourses = courses) {
     const body = $("courses-body");
     body.replaceChildren();
     const select = $("course-select");
@@ -81,14 +81,23 @@ function drawCourses(courses) {
         for (const value of [c.id, c.title, c.description || "—"]) {
             row.insertCell().textContent = value;
         }
-        if (select) select.add(new Option(c.title, c.id));
+
         if (authenticated) row.insertCell().append(button("Delete", async () => {
             if (!confirm("Delete this course and all its enrolments?")) return;
             await api("/api/courses/" + c.id, "DELETE");
             await refresh("Course deleted.");
         }));
     }
-    if (select && courses.some(c => String(c.id) === selected)) select.value = selected;
+
+    if (select) {
+        for (const c of allCourses) {
+            select.add(new Option(c.title, c.id));
+        }
+        if (allCourses.some(c => String(c.id) === selected)) {
+            select.value = selected;
+        }
+    }
+
 }
 
 let lookupId = null;
@@ -116,11 +125,44 @@ async function lookup(id) {
     }
 }
 
+
+let coursePage = 1;
+let courseSearch = "";
+let coursePages = 1;
+
+async function loadCourses() {
+    const params = new URLSearchParams({
+        search: courseSearch,
+        page: String(coursePage),
+        per_page: "5"
+    });
+
+    const [result, allCourses] = await Promise.all([
+        api("/api/courses?" + params),
+        authenticated ? api("/api/courses") : Promise.resolve([])
+    ]);
+
+    coursePages = Math.max(1, result.pages);
+
+    if (coursePage > coursePages) {
+        coursePage = coursePages;
+        return loadCourses();
+    }
+
+    drawCourses(result.items, allCourses);
+
+    $("course-page").textContent =
+        "Page " + coursePage + " of " + coursePages;
+
+    $("course-prev").disabled = coursePage <= 1;
+    $("course-next").disabled = coursePage >= coursePages;
+}
+
 async function refresh(message = "Dashboard up to date.") {
     status("Loading dashboard…");
-    const [stats, courses] = await Promise.all([api("/api/dashboard"), api("/api/courses")]);
+    const stats = await api("/api/dashboard");
     drawStats(stats);
-    drawCourses(courses);
+    await loadCourses();
     if (lookupId !== null) await lookup(lookupId);
     status(message);
 }
@@ -134,6 +176,29 @@ function form(id, handler) {
         run(b, () => handler(new FormData(element), element));
     });
 }
+
+
+form("course-search-form", async data => {
+    courseSearch = String(data.get("search") || "").trim();
+    coursePage = 1;
+    await loadCourses();
+});
+
+$("course-prev").addEventListener("click", async () => {
+    if (coursePage > 1) {
+        coursePage--;
+        try { await loadCourses(); }
+        catch (error) { status(error.message, true); }
+    }
+});
+
+$("course-next").addEventListener("click", async () => {
+    if (coursePage < coursePages) {
+        coursePage++;
+        try { await loadCourses(); }
+        catch (error) { status(error.message, true); }
+    }
+});
 
 form("course-form", async (data, element) => {
     await api("/api/courses", "POST", {title: data.get("title"), description: data.get("description")});

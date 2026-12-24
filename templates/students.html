@@ -1,8 +1,16 @@
 {% extends "base.html" %}
 {% block content %}
 <h1>Students</h1>
+{% if current_user.is_authenticated %}
+<p>Current role: <strong>{{ current_user.role | upper }}</strong></p>
+{% if current_user.is_admin %}
+<a class="btn" href="{{ url_for('main.export_students') }}">Export CSV</a>
+{% endif %}
+{% endif %}
 <form class="search" method="get">
   <input type="text" name="q" placeholder="Search by name" value="{{ q }}">
+  <input type="text" name="branch" placeholder="Filter by branch" value="{{ request.args.get('branch', '') }}">
+  <input type="text" name="course" placeholder="Filter by course" value="{{ request.args.get('course', '') }}">
   <button class="btn" type="submit">Search</button>
 </form>
 <p class="muted">{{ pagination.total }} student(s) found</p>
@@ -17,10 +25,12 @@
       <td>{{ s.college }}</td>
       <td>{{ s.branch }}</td>
       <td>
+        {% if current_user.is_authenticated and current_user.is_admin %}
         <a class="btn" href="{{ url_for('main.edit_student', student_id=s.id) }}">Edit</a>
         <form class="inline" method="post" action="{{ url_for('main.delete_student', student_id=s.id) }}" onsubmit='return confirm({{ ("Delete " ~ s.name ~ "?")|tojson }});'>
           <button class="btn danger" type="submit">Delete</button>
         </form>
+        {% else %}Read only{% endif %}
       </td>
     </tr>
     {% else %}
@@ -30,13 +40,13 @@
 </div>
 <div class="pager">
   {% if pagination.has_prev %}
-    <a class="btn" href="{{ url_for('main.list_students', page=pagination.prev_num, q=q or None) }}">Previous</a>
+    <a class="btn" href="{{ url_for('main.list_students', page=pagination.prev_num, q=q or None, branch=request.args.get('branch'), course=request.args.get('course')) }}">Previous</a>
   {% else %}
     <span class="btn disabled">Previous</span>
   {% endif %}
   <span>Page {{ pagination.page }} of {{ pagination.pages or 1 }}</span>
   {% if pagination.has_next %}
-    <a class="btn" href="{{ url_for('main.list_students', page=pagination.next_num, q=q or None) }}">Next</a>
+    <a class="btn" href="{{ url_for('main.list_students', page=pagination.next_num, q=q or None, branch=request.args.get('branch'), course=request.args.get('course')) }}">Next</a>
   {% else %}
     <span class="btn disabled">Next</span>
   {% endif %}

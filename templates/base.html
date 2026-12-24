@@ -12,11 +12,13 @@
       <a href="{{ url_for('main.home') }}">Profile</a>
       <a href="{{ url_for('main.list_students') }}">Students</a>
       <a href="{{ url_for('main.live_students') }}">Live Students</a>
+      {% if current_user.is_authenticated and current_user.is_admin %}
       <a href="{{ url_for('main.add_student') }}">Add Student</a>
+      {% endif %}
       <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
       <span class="spacer"></span>
       {% if current_user.is_authenticated %}
-        <span class="who">Hi, {{ current_user.name }}</span>
+        <span class="who">Hi, {{ current_user.name }} | {{ current_user.role | upper }}</span>
         <form method="post" action="{{ url_for('auth.logout') }}">
           <button type="submit" class="linklike">Logout</button>
         </form>

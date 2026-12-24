@@ -2,11 +2,20 @@
 {% block title %}Course dashboard{% endblock %}
 {% block content %}
 <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
-<section id="day6" data-auth="{{ 'true' if current_user.is_authenticated else 'false' }}">
+<section id="day6" data-auth="{{ 'true' if (current_user.is_authenticated and current_user.is_admin) else 'false' }}">
     <header class="dash-header">
         <div><p class="eyebrow">STUDENT MANAGEMENT</p><h1>Course dashboard</h1></div>
         <button id="refresh" class="btn outline" type="button">Refresh</button>
     </header>
+    
+    {% if current_user.is_authenticated %}
+    <p>Current role: <strong>{{ current_user.role | upper }}</strong></p>
+    {% if current_user.is_admin %}
+    <a class="btn" href="{{ url_for('main.export_students') }}">Download Students CSV</a>
+    {% else %}
+    <p>Viewer access: Read-only permissions.</p>
+    {% endif %}
+    {% endif %}
     <p id="dash-status" role="status" aria-live="polite">Loading dashboard…</p>
     <div class="stats">
         <div><span>Total students</span><strong id="total-students">—</strong></div>
@@ -17,7 +26,7 @@
         <h2>Enrolments per course</h2>
         <div id="course-chart">Loading…</div>
     </section>
-    {% if current_user.is_authenticated %}
+    {% if (current_user.is_authenticated and current_user.is_admin) %}
     <div class="management">
         <section class="dash-panel">
             <h2>Add course</h2>
@@ -37,11 +46,24 @@
         </section>
     </div>
     {% else %}
-    <p class="muted"><a href="{{ url_for('auth.login', next=request.path) }}">Log in</a> to add courses or manage enrolments.</p>
+    <p class="muted"><a href="{{ url_for('auth.login', next=request.path) }}">Log in</a> with an admin account to manage records.</p>
     {% endif %}
     <section class="dash-panel">
         <h2>Available courses</h2>
-        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Title</th><th>Description</th>{% if current_user.is_authenticated %}<th>Action</th>{% endif %}</tr></thead><tbody id="courses-body"><tr><td colspan="{{ 4 if current_user.is_authenticated else 3 }}">Loading…</td></tr></tbody></table></div>
+        <div class="table-wrap">
+<form id="course-search-form">
+    <input type="search" name="search"
+           placeholder="Search courses by name">
+    <button class="btn" type="submit">Search</button>
+</form>
+
+<div class="pager">
+    <button class="btn" id="course-prev" type="button">Previous</button>
+    <span id="course-page">Page 1</span>
+    <button class="btn" id="course-next" type="button">Next</button>
+</div>
+
+<table><thead><tr><th>ID</th><th>Title</th><th>Description</th>{% if (current_user.is_authenticated and current_user.is_admin) %}<th>Action</th>{% endif %}</tr></thead><tbody id="courses-body"><tr><td colspan="{{ 4 if (current_user.is_authenticated and current_user.is_admin) else 3 }}">Loading…</td></tr></tbody></table></div>
     </section>
     <section class="dash-panel">
         <h2>Find a student's courses</h2>
