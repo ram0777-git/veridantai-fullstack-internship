@@ -1,3 +1,7 @@
+import csv
+import io
+from flask import Response
+from functools import wraps
 import re
 from flask import Blueprint, render_template, request, redirect, url_for, flash, jsonify, abort
 from sqlalchemy import or_, func
@@ -8,6 +12,16 @@ from validators import validate_student
 
 bp = Blueprint("main", __name__)
 PER_PAGE = 10
+
+def admin_required(view):
+    @wraps(view)
+    @login_required
+    def wrapped(*args, **kwargs):
+        if not current_user.is_admin:
+            return jsonify({"error": "Admin access required."}), 403
+        return view(*args, **kwargs)
+    return wrapped
+
 
 
 @bp.route("/")
@@ -24,11 +38,33 @@ def profile():
     })
 
 
+
+def filter_students(query):
+    branch = request.args.get("branch", "").strip()
+    course = request.args.get("course", "").strip()
+
+    if branch:
+        query = query.filter(
+            Student.branch.icontains(branch, autoescape=True)
+        )
+
+    if course:
+        query = query.filter(
+            Student.enrolments.any(
+                Enrolment.course.has(
+                    Course.title.icontains(course, autoescape=True)
+                )
+            )
+        )
+
+    return query
+
+
 @bp.route("/students")
 def list_students():
     q = request.args.get("q", "").strip()
     page = request.args.get("page", 1, type=int)
-    query = Student.query
+    query = filter_students(Student.query)
     if q:
         query = query.filter(Student.name.ilike(f"%{q}%"))
     pagination = query.order_by(Student.id).paginate(page=page, per_page=PER_PAGE, error_out=False)
@@ -41,7 +77,7 @@ def live_students():
 
 
 @bp.route("/students/add", methods=["GET", "POST"])
-@login_required
+@admin_required
 def add_student():
     if request.method == "POST":
         values, errors = validate_student(request.form)
@@ -55,7 +91,7 @@ def add_student():
 
 
 @bp.route("/students/<int:student_id>/edit", methods=["GET", "POST"])
-@login_required
+@admin_required
 def edit_student(student_id):
     student = db.get_or_404(Student, student_id)
     if request.method == "POST":
@@ -71,7 +107,7 @@ def edit_student(student_id):
 
 
 @bp.route("/students/<int:student_id>/delete", methods=["POST"])
-@login_required
+@admin_required
 def delete_student(student_id):
     student = db.get_or_404(Student, student_id)
     db.session.delete(student)
@@ -95,6 +131,8 @@ def api_students():
     if request.method == "POST":
         if not current_user.is_authenticated:
             return jsonify({"error": "Authentication required."}), 401
+        if not current_user.is_admin:
+            return jsonify({"error": "Admin access required."}), 403
         values, errors = validate_student(request.get_json(silent=True))
         if errors:
             return jsonify({"error": " ".join(errors)}), 400
@@ -105,7 +143,7 @@ def api_students():
     page = positive_arg("page", 1)
     per_page = min(positive_arg("per_page", PER_PAGE), 50)
     search = request.args.get("search", "").strip()
-    query = Student.query
+    query = filter_students(Student.query)
     if search:
         columns = (Student.name, Student.email, Student.college, Student.branch)
         query = query.filter(or_(*(c.icontains(search, autoescape=True) for c in columns)))
@@ -121,7 +159,7 @@ def api_get_student(student_id):
 
 
 @bp.route(API_ID, methods=["PUT"])
-@login_required
+@admin_required
 def api_update_student(student_id):
     student = db.get_or_404(Student, student_id)
     values, errors = validate_student(request.get_json(silent=True), student.id)
@@ -134,7 +172,7 @@ def api_update_student(student_id):
 
 
 @bp.route(API_ID, methods=["DELETE"])
-@login_required
+@admin_required
 def api_delete_student(student_id):
     db.session.delete(db.get_or_404(Student, student_id))
     db.session.commit()
@@ -155,11 +193,38 @@ ENROLMENT_ROUTE = "/api/enrolments/<int(min=1,max=2147483647):enrolment_id>"
 
 @bp.route("/api/courses", methods=["GET"])
 def list_courses():
-    return jsonify([course.to_dict() for course in Course.query.order_by(Course.id)])
+    search = request.args.get("search", request.args.get("name", "")).strip()
+    query = Course.query
+
+    if search:
+        query = query.filter(
+            Course.title.icontains(search, autoescape=True)
+        )
+
+    query = query.order_by(Course.id)
+
+    if any(key in request.args for key in ("page", "per_page", "search", "name")):
+        page = positive_arg("page", 1)
+        per_page = min(positive_arg("per_page", PER_PAGE), 50)
+        result = query.paginate(
+            page=page,
+            per_page=per_page,
+            error_out=False
+        )
+
+        return jsonify({
+            "items": [c.to_dict() for c in result.items],
+            "page": page,
+            "total": result.total,
+            "pages": result.pages
+        })
+
+    return jsonify([c.to_dict() for c in query])
+
 
 
 @bp.route("/api/courses", methods=["POST"])
-@login_required
+@admin_required
 def create_course():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
@@ -177,7 +242,7 @@ def create_course():
 
 
 @bp.route(COURSE_ROUTE, methods=["DELETE"])
-@login_required
+@admin_required
 def delete_course(course_id):
     db.session.delete(db.get_or_404(Course, course_id))
     db.session.commit()
@@ -185,7 +250,7 @@ def delete_course(course_id):
 
 
 @bp.route("/api/enrolments", methods=["POST"])
-@login_required
+@admin_required
 def create_enrolment():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
@@ -210,7 +275,7 @@ def create_enrolment():
 
 
 @bp.route(ENROLMENT_ROUTE, methods=["DELETE"])
-@login_required
+@admin_required
 def remove_enrolment(enrolment_id):
     db.session.delete(db.get_or_404(Enrolment, enrolment_id))
     db.session.commit()
@@ -245,3 +310,56 @@ def dashboard_api():
 @bp.route("/dashboard")
 def dashboard():
     return render_template("dashboard.html")
+
+
+# Day 7: Secure CSV export.
+
+def safe_csv_cell(value):
+    value = "" if value is None else str(value)
+
+    if value.startswith(("\t", "\r", "\n")) or value.lstrip().startswith(
+        ("=", "+", "-", "@")
+    ):
+        return "'" + value
+
+    return value
+
+
+@bp.route("/api/students/export")
+@admin_required
+def export_students():
+    output = io.StringIO(newline="")
+    writer = csv.writer(output, quoting=csv.QUOTE_ALL)
+
+    writer.writerow([
+        "ID", "Name", "Email", "College", "Branch", "Courses"
+    ])
+
+    students = Student.query.order_by(Student.id).all()
+
+    for student in students:
+        courses = ", ".join(sorted(
+            enrolment.course.title
+            for enrolment in student.enrolments
+        ))
+
+        writer.writerow([
+            safe_csv_cell(value)
+            for value in [
+                student.id,
+                student.name,
+                student.email,
+                student.college,
+                student.branch,
+                courses
+            ]
+        ])
+
+    return Response(
+        output.getvalue(),
+        mimetype="text/csv",
+        headers={
+            "Content-Disposition": "attachment; filename=students.csv",
+            "Cache-Control": "no-store"
+        }
+    )

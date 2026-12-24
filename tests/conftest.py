@@ -27,7 +27,7 @@ def client(app):
 @pytest.fixture
 def user(app):
     with app.app_context():
-        new_user = User(name="Test User", email="test@example.com")
+        new_user = User(name="Test User", email="test@example.com", role="admin")
         new_user.set_password("secret123")
         db.session.add(new_user)
         db.session.commit()

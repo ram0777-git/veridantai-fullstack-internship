@@ -59,7 +59,8 @@ def test_login_with_correct_password_works(client, user):
     assert client.get("/students/add").status_code == 200
 
 
-def test_student_list_is_paginated_10_per_page(client, app):
+def test_student_list_is_paginated_10_per_page(logged_in_client, app):
+    client = logged_in_client
     with app.app_context():
         for i in range(12):
             db.session.add(Student(name=f"Student {i}", email=f"s{i}@example.com",
