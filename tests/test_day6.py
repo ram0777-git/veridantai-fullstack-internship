@@ -143,7 +143,15 @@ def test_migrate_legacy_preserves_data(tmp_path):
     app = new_db(tmp_path)
     with app.app_context():
         # Simulate the original create_all() from Day 5, without migration history.
-        db.metadata.create_all(db.engine, tables=[Student.__table__, db.metadata.tables["users"]])
+        from sqlalchemy import MetaData, Table
+        legacy = MetaData()
+        Student.__table__.to_metadata(legacy)
+        users = db.metadata.tables["users"]
+        Table("users", legacy, *[
+            c._copy() for c in users.columns
+            if c.name != "role"
+        ])
+        legacy.create_all(db.engine)
         db.session.add(Student(**VALID_STUDENT))
         db.session.commit()
     migrate_database(app)

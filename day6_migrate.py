@@ -7,7 +7,7 @@ from app import create_app
 from models import db, Student, User
 
 BASELINE = "day5_baseline"
-HEAD = "day6_courses"
+HEAD = "day7_roles"
 OLD = {"student", "users"}
 NEW = {"courses", "enrolments"}
 
@@ -17,9 +17,12 @@ def check_legacy(connection):
     for table in (Student.__table__, User.__table__):
         name = table.name
         columns = {c["name"]: c for c in inspector.get_columns(name)}
-        if set(columns) != set(table.columns.keys()):
+        expected = set(table.columns.keys()) - ({"role"} if name == "users" else set())
+        if set(columns) != expected:
             raise RuntimeError(f"Unexpected {name} columns; refusing to stamp.")
         for model_col in table.columns:
+            if name == "users" and model_col.name == "role":
+                continue
             actual = columns[model_col.name]
             expected_type = model_col.type.compile(dialect=connection.dialect).upper()
             actual_type = actual["type"].compile(dialect=connection.dialect).upper()
@@ -51,14 +54,14 @@ def migrate_database(app):
                         stamp(revision=BASELINE)
                     elif tables - {"alembic_version"}:
                         raise RuntimeError("Unknown or incomplete database schema; refusing to upgrade.")
-                elif versions not in [(BASELINE,), (HEAD,)]:
+                elif versions not in [(BASELINE,), ("day6_courses",), (HEAD,)]:
                     raise RuntimeError("Unknown migration revision; refusing to change the database.")
                 upgrade()
                 with db.engine.connect() as verification:
                     current = MigrationContext.configure(verification).get_current_heads()
                     if current != (HEAD,) or not OLD.union(NEW).issubset(inspect(verification).get_table_names()):
                         raise RuntimeError("Migration verification failed.")
-                print("Database migration verified: day6_courses", flush=True)
+                print("Database migration verified: day7_roles", flush=True)
             finally:
                 if postgres:
                     connection.rollback()

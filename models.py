@@ -35,6 +35,12 @@ class User(UserMixin, db.Model):
     name = db.Column(db.String(100), nullable=False)
     email = db.Column(db.String(120), nullable=False, unique=True)
     password_hash = db.Column(db.String(255), nullable=False)
+    role = db.Column(db.String(20), nullable=False, default="viewer", server_default="viewer")
+
+    @property
+    def is_admin(self):
+        return self.role == "admin"
+
     created_at = db.Column(db.DateTime, default=utcnow)
 
     def set_password(self, password):
