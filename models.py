@@ -93,3 +93,10 @@ class AuditLog(db.Model):
         return dict(id=self.id, user_id=self.user_id, action=self.action,
                     record_type=self.record_type, record_id=self.record_id,
                     created_at=self.created_at.replace(tzinfo=timezone.utc).isoformat())
+
+
+class LoginWindow(db.Model):
+    __tablename__ = "login_windows"
+    email_key = db.Column(db.String(64), primary_key=True)
+    failures = db.Column(db.JSON, nullable=False)
+    blocked_until = db.Column(db.Float, nullable=False)

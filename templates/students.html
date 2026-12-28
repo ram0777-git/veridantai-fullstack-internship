@@ -28,6 +28,7 @@
         {% if current_user.is_authenticated and current_user.is_admin %}
         <a class="btn" href="{{ url_for('main.edit_student', student_id=s.id) }}">Edit</a>
         <form class="inline" method="post" action="{{ url_for('main.delete_student', student_id=s.id) }}" onsubmit='return confirm({{ ("Delete " ~ s.name ~ "?")|tojson }});'>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn danger" type="submit">Delete</button>
         </form>
         {% else %}Read only{% endif %}

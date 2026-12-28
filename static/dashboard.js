@@ -13,6 +13,10 @@ async function api(path, method = "GET", data) {
         options.headers = {"Content-Type": "application/json"};
         options.body = JSON.stringify(data);
     }
+    if (!["GET", "HEAD"].includes(options.method || "GET")) {
+        options.headers = new Headers(options.headers);
+        options.headers.set("X-CSRFToken", document.querySelector('meta[name="csrf-token"]').content);
+    }
     const response = await fetch(path, options);
     const result = response.status === 204 ? null : await response.json().catch(() => null);
     if (!response.ok) throw new Error(result?.error || "Request failed (" + response.status + ").");

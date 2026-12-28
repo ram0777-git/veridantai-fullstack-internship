@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+  <meta name="csrf-token" content="{{ csrf_token() }}">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}Student Registration{% endblock %}</title>
@@ -14,12 +15,14 @@
       <a href="{{ url_for('main.live_students') }}">Live Students</a>
       {% if current_user.is_authenticated and current_user.is_admin %}
       <a href="{{ url_for('main.add_student') }}">Add Student</a>
+      <a href="{{ url_for('main.audit_logs') }}">Audit log</a>
       {% endif %}
       <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
       <span class="spacer"></span>
       {% if current_user.is_authenticated %}
         <span class="who">Hi, {{ current_user.name }} | {{ current_user.role | upper }}</span>
         <form method="post" action="{{ url_for('auth.logout') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button type="submit" class="linklike">Logout</button>
         </form>
       {% else %}

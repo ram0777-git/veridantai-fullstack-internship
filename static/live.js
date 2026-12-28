@@ -26,6 +26,10 @@
   }
 
   async function api(url, options = {}) {
+    if (!["GET", "HEAD"].includes(options.method || "GET")) {
+        options.headers = new Headers(options.headers);
+        options.headers.set("X-CSRFToken", document.querySelector('meta[name="csrf-token"]').content);
+    }
     const res = await fetch(url, { credentials: "same-origin", ...options });
     let data = null;
     if (res.status !== 204) {

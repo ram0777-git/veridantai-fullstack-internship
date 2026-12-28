@@ -1,6 +1,7 @@
 from flask import Blueprint, render_template, request, redirect, url_for, flash
 from flask_login import login_user, logout_user, login_required, current_user
 from sqlalchemy import func
+from login_guard import check_login
 from models import db, User
 from validators import EMAIL_RE
 
@@ -53,8 +54,12 @@ def login():
     if request.method == "POST":
         email = request.form.get("email", "").strip().lower()
         password = request.form.get("password", "")
-        user = User.query.filter(func.lower(User.email) == email).first()
-        if user and user.check_password(password):
+        user, blocked = check_login(email, password)
+        if blocked:
+            return render_template("login.html", form={"email": email}, errors=[
+                "Login blocked for 15 minutes after five failed attempts. Try again later."
+            ]), 429
+        if user:
             login_user(user)
             flash(f"Welcome, {user.name}!", "success")
             target = request.args.get("next")

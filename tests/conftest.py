@@ -1,4 +1,17 @@
+import re
+from flask.testing import FlaskClient
 import pytest
+
+
+class BrowserClient(FlaskClient):
+    """Give existing functional tests the same CSRF header as the browser."""
+    def open(self, *args, **kwargs):
+        if kwargs.get("method") in {"POST", "PUT", "PATCH", "DELETE"}:
+            page = super().open("/", method="GET")
+            token = re.search(rb'name="csrf-token" content="([^"]+)"', page.data)[1]
+            kwargs.setdefault("headers", {}).setdefault("X-CSRFToken", token.decode())
+        return super().open(*args, **kwargs)
+
 from app import create_app
 from models import db, User
 
@@ -21,6 +34,7 @@ def app():
 
 @pytest.fixture
 def client(app):
+    app.test_client_class = BrowserClient
     return app.test_client()
 
 

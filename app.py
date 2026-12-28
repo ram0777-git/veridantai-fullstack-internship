@@ -1,4 +1,5 @@
 import os
+from flask_wtf.csrf import CSRFProtect
 from flask import Flask, flash, jsonify, redirect, request, url_for
 from flask_login import LoginManager
 from flask_migrate import Migrate
@@ -48,6 +49,7 @@ def create_app(test_config=None):
             raise RuntimeError("SECRET_KEY is not set.")
         app.config["SECRET_KEY"] = "test-only-key"
 
+    CSRFProtect(app)
     db.init_app(app)
     migrate.init_app(app, db)
     login_manager.init_app(app)

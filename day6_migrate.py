@@ -7,9 +7,9 @@ from app import create_app
 from models import db, Student, User
 
 BASELINE = "day5_baseline"
-HEAD = "day8_audit"
+HEAD = "day8_login"
 OLD = {"student", "users"}
-NEW = {"courses", "enrolments", "audit_logs"}
+NEW = {"courses", "enrolments", "audit_logs", "login_windows"}
 
 
 def check_legacy(connection):
@@ -54,14 +54,14 @@ def migrate_database(app):
                         stamp(revision=BASELINE)
                     elif tables - {"alembic_version"}:
                         raise RuntimeError("Unknown or incomplete database schema; refusing to upgrade.")
-                elif versions not in [(BASELINE,), ("day6_courses",), ("day7_roles",), (HEAD,)]:
+                elif versions not in [(BASELINE,), ("day6_courses",), ("day7_roles",), ("day8_audit",), (HEAD,)]:
                     raise RuntimeError("Unknown migration revision; refusing to change the database.")
                 upgrade()
                 with db.engine.connect() as verification:
                     current = MigrationContext.configure(verification).get_current_heads()
                     if current != (HEAD,) or not OLD.union(NEW).issubset(inspect(verification).get_table_names()):
                         raise RuntimeError("Migration verification failed.")
-                print("Database migration verified: day8_audit", flush=True)
+                print("Database migration verified: day8_login", flush=True)
             finally:
                 if postgres:
                     connection.rollback()

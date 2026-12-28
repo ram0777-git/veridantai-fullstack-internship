@@ -6,6 +6,7 @@
   <div class="flash error">{{ e }}</div>
 {% endfor %}
 <form class="stack" method="post">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
   <label>Name <input type="text" name="name" value="{{ form.get('name', '') }}"></label>
   <label>Email <input type="text" name="email" value="{{ form.get('email', '') }}"></label>
   <label>Password <input type="password" name="password"></label>
