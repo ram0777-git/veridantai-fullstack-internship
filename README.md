@@ -1,5 +1,28 @@
 # VeridantAI Full Stack Internship - Intern Profile App
 
+[![Pytest](https://github.com/ram0777-git/veridantai-fullstack-internship/actions/workflows/pytest.yml/badge.svg?branch=main)](https://github.com/ram0777-git/veridantai-fullstack-internship/actions/workflows/pytest.yml)
+
+## Day 8
+
+Use Python 3.12. Run `python -m pip install -r requirements.txt`, then
+`python -m pytest -q`. Start a temporary local demo with `python day8_demo.py`.
+Only use fictional records. Demo accounts and records expire on shutdown.
+
+* Admins can open `/api/audit-logs?page=1&per_page=10`. Maximum page size is 50.
+  The newest entries appear first. Each student, course and enrolment write shares
+  a transaction with its audit entry. A CSV export covers all students and has
+  a null record ID. Only IDs, action, type and UTC time are logged.
+* Five wrong passwords for one normalized email in a rolling 15-minute window
+  trigger a 15-minute block. A successful login clears prior failures.
+* Flask-WTF checks write requests. POST forms use hidden tokens. JavaScript
+  sends X-CSRFToken from the page meta tag with the same session cookie.
+  Reload the page if the token expires. Read-only searches use GET.
+* Back up the database before running `python day6_migrate.py` in the deployment
+  environment. Revision order is day7_roles, day8_audit, day8_login.
+  Never commit credentials or run the temporary demo on Render.
+* GitHub Actions runs pytest on pushes and pull requests using isolated SQLite
+  databases. CI needs no production secrets.
+
 A small Flask app with a home page and a JSON profile API.
 
 ## Setup
