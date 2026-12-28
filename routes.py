@@ -1,3 +1,5 @@
+from audit import record, save_change
+from models import AuditLog
 import csv
 import io
 from flask import Response
@@ -82,8 +84,9 @@ def add_student():
     if request.method == "POST":
         values, errors = validate_student(request.form)
         if not errors:
-            db.session.add(Student(**values))
-            db.session.commit()
+            student = Student(**values)
+            db.session.add(student)
+            save_change("create", student)
             flash("Student added successfully.", "success")
             return redirect(url_for("main.list_students"))
         return render_template("form.html", form=request.form, errors=errors, student=None)
@@ -99,7 +102,7 @@ def edit_student(student_id):
         if not errors:
             for key, value in values.items():
                 setattr(student, key, value)
-            db.session.commit()
+            save_change("update", student)
             flash("Student updated successfully.", "success")
             return redirect(url_for("main.list_students"))
         return render_template("form.html", form=request.form, errors=errors, student=student)
@@ -110,8 +113,7 @@ def edit_student(student_id):
 @admin_required
 def delete_student(student_id):
     student = db.get_or_404(Student, student_id)
-    db.session.delete(student)
-    db.session.commit()
+    save_change("delete", student)
     flash("Student deleted.", "success")
     return redirect(url_for("main.list_students"))
 
@@ -138,7 +140,7 @@ def api_students():
             return jsonify({"error": " ".join(errors)}), 400
         student = Student(**values)
         db.session.add(student)
-        db.session.commit()
+        save_change("create", student)
         return jsonify(student.to_dict()), 201
     page = positive_arg("page", 1)
     per_page = min(positive_arg("per_page", PER_PAGE), 50)
@@ -167,15 +169,15 @@ def api_update_student(student_id):
         return jsonify({"error": " ".join(errors)}), 400
     for key, value in values.items():
         setattr(student, key, value)
-    db.session.commit()
+    save_change("update", student)
     return jsonify(student.to_dict())
 
 
 @bp.route(API_ID, methods=["DELETE"])
 @admin_required
 def api_delete_student(student_id):
-    db.session.delete(db.get_or_404(Student, student_id))
-    db.session.commit()
+    student = db.get_or_404(Student, student_id)
+    save_change("delete", student)
     return "", 204
 
 
@@ -237,15 +239,15 @@ def create_course():
         abort(400, "Description must be text with at most 500 characters.")
     course = Course(title=title.strip(), description=description.strip())
     db.session.add(course)
-    db.session.commit()
+    save_change("create", course)
     return jsonify(course.to_dict()), 201
 
 
 @bp.route(COURSE_ROUTE, methods=["DELETE"])
 @admin_required
 def delete_course(course_id):
-    db.session.delete(db.get_or_404(Course, course_id))
-    db.session.commit()
+    course = db.get_or_404(Course, course_id)
+    save_change("delete", course)
     return "", 204
 
 
@@ -263,7 +265,7 @@ def create_enrolment():
     enrolment = Enrolment(student_id=student_id, course_id=course_id)
     db.session.add(enrolment)
     try:
-        db.session.commit()
+        save_change("create", enrolment)
     except IntegrityError:
         db.session.rollback()
         if Enrolment.query.filter_by(student_id=student_id, course_id=course_id).first():
@@ -277,8 +279,8 @@ def create_enrolment():
 @bp.route(ENROLMENT_ROUTE, methods=["DELETE"])
 @admin_required
 def remove_enrolment(enrolment_id):
-    db.session.delete(db.get_or_404(Enrolment, enrolment_id))
-    db.session.commit()
+    enrolment = db.get_or_404(Enrolment, enrolment_id)
+    save_change("delete", enrolment)
     return "", 204
 
 
@@ -355,6 +357,8 @@ def export_students():
             ]
         ])
 
+    record("export", "student")
+    db.session.commit()
     return Response(
         output.getvalue(),
         mimetype="text/csv",
@@ -363,3 +367,14 @@ def export_students():
             "Cache-Control": "no-store"
         }
     )
+
+
+@bp.get("/api/audit-logs")
+@admin_required
+def audit_logs():
+    page = positive_arg("page", 1)
+    size = min(positive_arg("per_page", PER_PAGE), 50)
+    logs = AuditLog.query.order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).paginate(
+        page=page, per_page=size, error_out=False)
+    return jsonify(items=[row.to_dict() for row in logs.items], page=page,
+                   per_page=size, total=logs.total, pages=logs.pages)

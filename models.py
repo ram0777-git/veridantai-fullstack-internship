@@ -78,3 +78,18 @@ class Enrolment(db.Model):
     def to_dict(self):
         return {"id": self.id, "student_id": self.student_id, "course_id": self.course_id,
                 "enrolled_at": self.enrolled_at.isoformat()}
+
+
+class AuditLog(db.Model):
+    __tablename__ = "audit_logs"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    action = db.Column(db.String(16), nullable=False)
+    record_type = db.Column(db.String(32), nullable=False)
+    record_id = db.Column(db.Integer)  # A CSV export covers the whole collection.
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow, index=True)
+
+    def to_dict(self):
+        return dict(id=self.id, user_id=self.user_id, action=self.action,
+                    record_type=self.record_type, record_id=self.record_id,
+                    created_at=self.created_at.replace(tzinfo=timezone.utc).isoformat())
