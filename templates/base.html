@@ -16,6 +16,7 @@
       {% if current_user.is_authenticated and current_user.is_admin %}
       <a href="{{ url_for('main.add_student') }}">Add Student</a>
       <a href="{{ url_for('main.audit_table') }}">Audit log</a>
+      <a href="{{ url_for('tickets.queue') }}">All tickets</a>
       {% endif %}
       <a href="{{ url_for('main.dashboard') }}">Dashboard</a>
       <span class="spacer"></span>

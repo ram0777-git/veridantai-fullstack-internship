@@ -196,3 +196,11 @@ The enrolment table connects students and courses using foreign keys. A student 
 
 The enrolment API validates student and course IDs before creating a record. A unique constraint prevents duplicate enrolments. Invalid requests return appropriate HTTP error responses.
 
+## Day 9 - Student support
+
+Run the existing migration entry point `python day6_migrate.py` against the intended database after backing it up. Revision `day9_tickets` follows `day8_login`. For a disposable local demo, use `python day8_demo.py` instead and use fictional records only.
+
+- Sign in and open **My tickets** at `/tickets`. Submit a request at `/tickets/new`. Only its owner and admins can read the thread.
+- Admins can open `/admin/tickets`, filter by category and status, reply and mark tickets Open, In Progress or Resolved. Each list shows ten tickets per page.
+- The admin table at `/admin/audit-logs` links to the existing `/api/audit-logs` JSON endpoint. Ticket actions record identifiers and timestamps without subjects, messages or replies.
+- Run `python -m pytest -q` to check access control, CSRF, validation, filters, pagination, reply history and audit events.

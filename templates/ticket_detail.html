@@ -10,4 +10,15 @@
 <small>{{ r.author.name }} · {{ r.created_at.strftime('%d %b %Y %H:%M') }} UTC</small>
 <p class="note reply">{{ r.body }}</p>
 {% else %}<p>No replies yet.</p>{% endfor %}
+{% if current_user.is_admin %}
+<form class="entry" method="post" action="{{ url_for('tickets.respond', ticket_id=ticket.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Status<select name="status">
+    {% for s in statuses %}<option {{ 'selected' if ticket.status == s }}>{{ s }}</option>{% endfor %}
+  </select></label>
+  <label>Reply to student<textarea name="reply" rows="3" maxlength="4000"></textarea></label>
+  <button class="btn">Save update</button>
+  <a href="{{ url_for('tickets.queue') }}">Back to all tickets</a>
+</form>
+{% endif %}
 {% endblock %}
