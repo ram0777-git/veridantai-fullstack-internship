@@ -378,3 +378,11 @@ def audit_logs():
         page=page, per_page=size, error_out=False)
     return jsonify(items=[row.to_dict() for row in logs.items], page=page,
                    per_page=size, total=logs.total, pages=logs.pages)
+
+
+@bp.get("/admin/audit-logs")
+@admin_required
+def audit_table():
+    events = AuditLog.query.order_by(AuditLog.created_at.desc(), AuditLog.id.desc()).paginate(
+        page=positive_arg("page", 1), per_page=PER_PAGE, error_out=False)
+    return render_template("audit_table.html", events=events)

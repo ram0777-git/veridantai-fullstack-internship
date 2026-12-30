@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Audit log{% endblock %}
+{% block content %}
+<h1>Audit log</h1>
+<p>{{ events.total }} events · Newest first · <a href="{{ url_for('main.audit_logs', page=events.page) }}">View JSON</a></p>
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Time (UTC)</th><th>User ID</th><th>Action</th><th>Record type</th><th>Record ID</th></tr></thead>
+  <tbody>
+  {% for event in events.items %}
+    <tr><td>{{ event.created_at.strftime('%d %b %Y %H:%M:%S') }}</td>
+      <td>{{ event.user_id }}</td><td>{{ event.action }}</td><td>{{ event.record_type }}</td>
+      <td>{{ event.record_id if event.record_id is not none else 'All' }}</td></tr>
+  {% else %}
+    <tr><td colspan="5">No activity on this page.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<nav class="pager" aria-label="Audit pages">
+  {% if events.has_prev %}<a href="{{ url_for('main.audit_table', page=events.prev_num) }}">Previous</a>{% endif %}
+  <span>Page {{ events.page }} of {{ events.pages or 1 }}</span>
+  {% if events.has_next %}<a href="{{ url_for('main.audit_table', page=events.next_num) }}">Next</a>{% endif %}
+</nav>
+{% endblock %}
