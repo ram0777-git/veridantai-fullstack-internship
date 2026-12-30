@@ -7,6 +7,7 @@ from sqlalchemy import event
 from werkzeug.exceptions import HTTPException
 from models import db, User
 from routes import bp as main_bp
+from tickets import bp as ticket_bp
 from auth import bp as auth_bp
 
 migrate = Migrate()
@@ -55,6 +56,7 @@ def create_app(test_config=None):
     login_manager.init_app(app)
     app.register_blueprint(main_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(ticket_bp)
 
     @app.errorhandler(HTTPException)
     def api_error(error):

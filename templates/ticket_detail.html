@@ -1,0 +1,13 @@
+{% extends "support.html" %}
+{% block title %}Ticket #{{ ticket.id }}{% endblock %}
+{% block desk %}
+<header class="top"><a href="{{ url_for('tickets.mine') }}">My tickets</a>{{ badge(ticket.status) }}</header>
+<h1>{{ ticket.subject }}</h1>
+<small>#{{ ticket.id }} · {{ ticket.category }} · {{ ticket.owner.name }} · {{ ticket.created_at.strftime('%d %b %Y %H:%M') }} UTC</small>
+<p class="note">{{ ticket.message }}</p>
+<h2>Support replies</h2>
+{% for r in ticket.replies %}
+<small>{{ r.author.name }} · {{ r.created_at.strftime('%d %b %Y %H:%M') }} UTC</small>
+<p class="note reply">{{ r.body }}</p>
+{% else %}<p>No replies yet.</p>{% endfor %}
+{% endblock %}

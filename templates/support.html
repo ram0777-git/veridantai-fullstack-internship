@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% macro badge(status) %}
+<span class="tag {{ 'progress' if status == 'In Progress' else status|lower }}">{{ status }}</span>
+{% endmacro %}
+{% block content %}
+<link rel="stylesheet" href="{{ url_for('static', filename='support.css') }}">
+<section class="desk">
+  {% block desk %}{% endblock %}
+</section>
+{% endblock %}

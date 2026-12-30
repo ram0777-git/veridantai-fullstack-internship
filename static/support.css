@@ -1,0 +1,21 @@
+.desk {color:#182e46;line-height:1.45;overflow-wrap:anywhere}
+.desk h1 {font-size:28px;color:#142c46;margin:0 0 6px}
+.desk h2 {font-size:18px;margin:20px 0 8px}
+.desk .top,.desk .filters {display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.desk .filters {background:#f1f6fc;padding:14px;border-radius:10px;align-items:end;justify-content:flex-start}
+.desk a:not(.btn) {color:#154eb6;font-weight:600;text-underline-offset:3px}
+.desk .tag {display:inline-block;background:#e6efff;color:#214e9b;border-radius:30px;padding:4px 10px;font-size:13px;font-weight:bold;white-space:nowrap}
+.desk .progress {background:#fff1d3;color:#824700}
+.desk .resolved {background:#daf6ed;color:#085c46}
+.desk th {color:#425b73;background:#f2f6fa}
+.desk td,.desk th {padding:13px 9px}
+.desk td:first-child {min-width:145px;max-width:300px}
+.desk small {display:block;color:#52667a;margin-top:3px}
+.desk label {display:block;font-weight:600;font-size:14px}
+.desk input,.desk textarea,.desk select {display:block;font:inherit;font-weight:400;width:100%;background:white;color:#182e46;border:1px solid #acbdd0;border-radius:6px;padding:9px;margin-top:5px}
+.desk textarea {resize:vertical}
+.desk .entry {display:grid;gap:15px;margin-top:16px}
+.desk .entry button {justify-self:start}
+.desk .note {white-space:pre-wrap;background:#f2f6fa;padding:15px;border-left:4px solid #2865d4;border-radius:4px}
+.desk .reply {border-left-color:#138577;background:#effaf7}
+.desk .btn {padding:10px 16px;font-weight:bold}

@@ -1,0 +1,15 @@
+{% extends "support.html" %}
+{% block title %}New ticket{% endblock %}
+{% block desk %}
+<h1>New ticket</h1>
+<small>Use fictional examples only. Leave out passwords and personal details.</small>
+<form method="post" class="entry">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label>Subject<input name="subject" maxlength="150" required value="{{ request.form.get('subject', '') }}"></label>
+  <label>Category<select name="category" required><option value="">Choose a category</option>
+    {% for c in categories %}<option {{ 'selected' if request.form.get('category') == c }}>{{ c }}</option>{% endfor %}
+  </select></label>
+  <label>Message<textarea name="message" rows="5" required maxlength="4000">{{ request.form.get('message', '') }}</textarea></label>
+  <button class="btn">Submit ticket</button>
+</form>
+{% endblock %}
