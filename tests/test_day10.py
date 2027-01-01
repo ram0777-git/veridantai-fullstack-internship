@@ -96,3 +96,31 @@ def test_read_requires_csrf(app, desk, path):
 def test_notifications_require_login(client):
     assert client.get("/notifications").status_code == 302
     assert client.post("/notifications/read-all").status_code == 302
+
+
+def test_dashboard_admin_only(client, desk):
+    assert client.get("/admin/support").status_code == 302
+    assert act(client, desk[0]).get("/admin/support").status_code == 403
+
+
+def test_empty_dashboard(logged_in_client):
+    page = logged_in_client.get("/admin/support")
+    assert page.status_code == 200 and b"No data yet" in page.data
+
+
+def test_dashboard_metrics(app, client, desk):
+    now = utcnow()
+    with app.app_context():
+        for title, status, age, hours in [
+                ("Old open", "Open", 4, None), ("Old pending", "In Progress", 3, None),
+                ("Closed A", "Resolved", 5, 2), ("Closed B", "Resolved", 4, 5)]:
+            start = now - timedelta(days=age)
+            db.session.add(Ticket(user_id=desk[0], subject=title, message="Demo", category="Account",
+                                  status=status, created_at=start,
+                                  resolved_at=start + timedelta(hours=hours) if hours else None))
+        db.session.commit()
+    page = act(client, 1).get("/admin/support").data
+    assert b"3h 30m" in page and b"Open<strong>3" in page
+    assert b'category=Account' in page and b'value="4"' in page
+    assert b"Old open" in page and b"Old pending" in page
+    assert b"Closed A" not in page and b"Private subject" not in page

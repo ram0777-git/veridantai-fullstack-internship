@@ -24,3 +24,10 @@
 .desk .fresh {background:#f4f8ff;border-left:4px solid #245ac4}
 .desk .notice .tag {margin-left:8px}
 .desk .seen .tag {background:#edf1f5;color:#48596d}
+.desk .metrics {display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:10px}
+.desk .metrics>* {background:#edf4ff;border-radius:10px;padding:14px;font-size:14px}
+.desk .metrics strong {display:block;font-size:23px;color:#173759;margin-top:6px}
+.desk .metrics>div {background:#e6f8f3}
+.desk .breakdown {display:grid;grid-template-columns:100px 1fr 36px;gap:14px;align-items:center;margin:8px 0}
+.desk meter {width:100%;height:18px}
+.desk meter::-webkit-meter-optimum-value {background:#2564c5}

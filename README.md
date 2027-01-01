@@ -213,3 +213,12 @@ Local demonstration with fictional data.
 |---|---|
 | ![My tickets](screenshots/day9/day9-my-tickets.png) | ![Admin queue](screenshots/day9/day9-admin-tickets.png) |
 | ![Ticket reply](screenshots/day9/day9-ticket-reply.png) | ![Audit log](screenshots/day9/day9-audit-log.png) |
+
+## Day 10 - Notifications and support dashboard
+
+The existing migration launcher advances day9_tickets to day10_notifications.
+Use fictional data only. Run the test suite with `python -m pytest -q`.
+
+- Open **Notifications** at `/notifications` to see your own updates, newest first. Each admin save produces one notice with a ticket link and no private content. Mark one or all as read using CSRF-protected POST forms.
+- Open **Support dashboard** at `/admin/support` as an admin. Status and category links open filtered queues. Unresolved tickets older than 48 hours include Open and In Progress, ordered oldest first.
+- Average resolution time covers currently resolved tickets from creation to the latest resolution. Reopening clears resolved_at. Older records use the most recent audited status change. Missing times are excluded.

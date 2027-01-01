@@ -1,4 +1,5 @@
 """Authenticated student support. Ownership is always taken from the session."""
+from datetime import timedelta
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from audit import record
@@ -136,3 +137,26 @@ def mark_all_read():
     own_notices().filter_by(is_read=False).update({"is_read": True})
     db.session.commit()
     return redirect(url_for("tickets.notifications"))
+
+
+@bp.get("/admin/support")
+@admin_required
+def support_dashboard():
+    counts = dict(db.session.query(Ticket.status, db.func.count(Ticket.id)).group_by(Ticket.status).all())
+    categories = dict(db.session.query(Ticket.category, db.func.count(Ticket.id)).group_by(Ticket.category).all())
+    if db.engine.dialect.name == "sqlite":
+        seconds = (db.func.julianday(Ticket.resolved_at) - db.func.julianday(Ticket.created_at)) * 86400
+    else:
+        seconds = db.extract("epoch", Ticket.resolved_at - Ticket.created_at)
+    average = db.session.query(db.func.avg(seconds)).filter(
+        Ticket.status == "Resolved", Ticket.resolved_at.isnot(None)).scalar()
+    duration = "No data yet"
+    if average is not None:
+        hours, minutes = divmod(round(float(average) / 60), 60)
+        duration = f"{hours}h {minutes:02d}m" if hours or minutes else "<1 min"
+    overdue = Ticket.query.filter(
+        Ticket.status != "Resolved", Ticket.created_at < utcnow() - timedelta(days=2)
+    ).order_by(Ticket.created_at, Ticket.id).paginate(
+        page=positive_arg("page", 1), per_page=10, error_out=False)
+    return render_template("support_dashboard.html", statuses=STATUSES, counts=counts,
+                           categories=CATEGORIES, totals=categories, duration=duration, overdue=overdue)

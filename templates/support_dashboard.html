@@ -1,0 +1,36 @@
+{% extends "support.html" %}
+{% block title %}Support dashboard{% endblock %}
+{% block desk %}
+<header class="top"><div><h1>Support dashboard</h1><small>All tickets · {{ counts.values()|sum }} total</small></div>
+<a class="btn" href="{{ url_for('tickets.queue') }}">All tickets</a></header>
+<div class="metrics">
+{% for s in statuses %}
+<a href="{{ url_for('tickets.queue', status=s) }}">{{ s }}<strong>{{ counts.get(s, 0) }}</strong></a>
+{% endfor %}
+<div>Avg. resolution<strong>{{ duration }}</strong></div>
+</div>
+<h2>Tickets by category</h2>
+{% for c in categories %}
+<div class="breakdown">
+  <a href="{{ url_for('tickets.queue', category=c) }}">{{ c }}</a>
+  <meter min="0" max="{{ counts.values()|sum or 1 }}" value="{{ totals.get(c,0) }}"></meter>
+  <b>{{ totals.get(c,0) }}</b>
+</div>
+{% endfor %}
+<h2>Unresolved for over 2 days ({{ overdue.total }})</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Ticket</th><th>Category</th><th>Status</th><th>Created (UTC)</th></tr></thead>
+<tbody>
+{% for t in overdue.items %}
+<tr><td><a href="{{ url_for('tickets.detail', ticket_id=t.id) }}">#{{ t.id }} · {{ t.subject }}</a></td>
+<td>{{ t.category }}</td><td>{{ badge(t.status) }}</td><td>{{ t.created_at.strftime('%d %b %Y %H:%M') }}</td></tr>
+{% else %}<tr><td colspan="4">No overdue tickets on this page.</td></tr>{% endfor %}
+</tbody></table></div>
+{% if overdue.pages > 1 %}
+<nav class="pager" aria-label="Overdue tickets">
+{% if overdue.has_prev %}<a href="?page={{ overdue.prev_num }}">Previous</a>{% endif %}
+Page {{ overdue.page }} of {{ overdue.pages }}
+{% if overdue.has_next %}<a href="?page={{ overdue.next_num }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}
