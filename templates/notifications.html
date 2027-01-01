@@ -1,0 +1,30 @@
+{% extends "support.html" %}
+{% block title %}Notifications{% endblock %}
+{% block desk %}
+<header class="top">
+  <div><h1>Notifications</h1><small>{{ unread_count }} unread · {{ page.total }} total</small></div>
+  <form method="post" action="{{ url_for('tickets.mark_all_read') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn" {% if not unread_count %}disabled{% endif %}>Mark all as read</button>
+  </form>
+</header>
+{% for n in page.items %}
+<article class="notice {{ 'seen' if n.is_read else 'fresh' }}">
+  <div><a href="{{ url_for('tickets.detail', ticket_id=n.ticket_id) }}">Ticket #{{ n.ticket_id }}</a>
+    <span class="tag">{{ 'Read' if n.is_read else 'Unread' }}</span>
+    <p>{{ n.text }}</p><small>{{ n.created_at.strftime('%d %b %Y · %H:%M UTC') }}</small>
+  </div>
+  {% if not n.is_read %}
+  <form method="post" action="{{ url_for('tickets.mark_read', notice_id=n.id, page=page.page) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn">Mark as read</button>
+  </form>
+  {% endif %}
+</article>
+{% else %}<p>Replies and status changes will appear here.</p>{% endfor %}
+<nav class="pager" aria-label="Notification pages">
+  {% if page.has_prev %}<a href="{{ url_for('tickets.notifications', page=page.prev_num) }}">Previous</a>{% endif %}
+  Page {{ page.page }} of {{ page.pages or 1 }}
+  {% if page.has_next %}<a href="{{ url_for('tickets.notifications', page=page.next_num) }}">Next</a>{% endif %}
+</nav>
+{% endblock %}

@@ -103,6 +103,7 @@ class LoginWindow(db.Model):
 
 
 class Ticket(db.Model):
+    resolved_at = db.Column(db.DateTime(timezone=True))
     __tablename__ = "tickets"
     id = db.Column(db.Integer, primary_key=True)
     user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False, index=True)
@@ -127,3 +128,15 @@ class TicketReply(db.Model):
     created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
     ticket = db.relationship("Ticket", back_populates="replies")
     author = db.relationship("User")
+
+
+class Notification(db.Model):
+    __tablename__ = "notifications"
+    id = db.Column(db.Integer, primary_key=True)
+    user_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
+    ticket_id = db.Column(db.Integer, db.ForeignKey("tickets.id"), nullable=False)
+    text = db.Column(db.String(160), nullable=False)
+    is_read = db.Column(db.Boolean, nullable=False, default=False, server_default=db.false())
+    created_at = db.Column(db.DateTime(timezone=True), nullable=False, default=utcnow)
+    __table_args__ = (db.Index("ix_notice_owner_time", "user_id", "created_at", "id"),
+                      db.Index("ix_notice_owner_read", "user_id", "is_read"))

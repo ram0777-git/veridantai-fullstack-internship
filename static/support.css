@@ -19,3 +19,8 @@
 .desk .note {white-space:pre-wrap;background:#f2f6fa;padding:15px;border-left:4px solid #2865d4;border-radius:4px}
 .desk .reply {border-left-color:#138577;background:#effaf7}
 .desk .btn {padding:10px 16px;font-weight:bold}
+.desk .notice {display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;border:1px solid #dce4ed;border-radius:10px;padding:16px;margin:12px 0}
+.desk .notice p {margin:7px 0 0}
+.desk .fresh {background:#f4f8ff;border-left:4px solid #245ac4}
+.desk .notice .tag {margin-left:8px}
+.desk .seen .tag {background:#edf1f5;color:#48596d}

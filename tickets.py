@@ -2,7 +2,7 @@
 from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 from audit import record
-from models import db, Ticket, TicketReply, utcnow
+from models import db, Notification, Ticket, TicketReply, utcnow
 from routes import admin_required, positive_arg
 
 bp = Blueprint("tickets", __name__)
@@ -83,13 +83,56 @@ def respond(ticket_id):
     if not reply and ticket.status == status:
         flash("Enter a reply or change the status.", "error")
         return render_template("ticket_detail.html", ticket=ticket, statuses=STATUSES), 400
+    now = utcnow()
+    notices = []
     if reply:
+        notices.append("Support replied.")
         db.session.add(TicketReply(ticket_id=ticket.id, user_id=current_user.id, body=reply))
         record("reply", "ticket", ticket.id)
     if ticket.status != status:
+        notices.append(f"Status changed to {status}.")
+        ticket.resolved_at = now if status == "Resolved" else None
         ticket.status = status
         record("status_change", "ticket", ticket.id)
-    ticket.updated_at = utcnow()
+    ticket.updated_at = now
+    db.session.add(Notification(user_id=ticket.user_id, ticket_id=ticket.id,
+                                text=" ".join(notices), created_at=now))
     db.session.commit()
     flash("Ticket updated.", "success")
     return redirect(url_for("tickets.detail", ticket_id=ticket.id))
+
+
+def own_notices():
+    return Notification.query.filter_by(user_id=current_user.id)
+
+
+@bp.app_context_processor
+def notification_menu():
+    return dict(unread_count=own_notices().filter_by(is_read=False).count()
+                if current_user.is_authenticated else 0)
+
+
+@bp.get("/notifications")
+@login_required
+def notifications():
+    page = own_notices().order_by(Notification.created_at.desc(), Notification.id.desc()).paginate(
+        page=positive_arg("page", 1), per_page=10, error_out=False)
+    return render_template("notifications.html", page=page)
+
+
+@bp.post("/notifications/<int:notice_id>/read")
+@login_required
+def mark_read(notice_id):
+    page = positive_arg("page", 1)
+    notice = own_notices().filter_by(id=notice_id).first_or_404()
+    notice.is_read = True
+    db.session.commit()
+    return redirect(url_for("tickets.notifications", page=page))
+
+
+@bp.post("/notifications/read-all")
+@login_required
+def mark_all_read():
+    own_notices().filter_by(is_read=False).update({"is_read": True})
+    db.session.commit()
+    return redirect(url_for("tickets.notifications"))
