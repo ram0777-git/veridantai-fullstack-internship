@@ -204,3 +204,12 @@ Run the existing migration entry point `python day6_migrate.py` against the inte
 - Admins can open `/admin/tickets`, filter by category and status, reply and mark tickets Open, In Progress or Resolved. Each list shows ten tickets per page.
 - The admin table at `/admin/audit-logs` links to the existing `/api/audit-logs` JSON endpoint. Ticket actions record identifiers and timestamps without subjects, messages or replies.
 - Run `python -m pytest -q` to check access control, CSRF, validation, filters, pagination, reply history and audit events.
+
+### Day 9 screenshots
+
+Local demonstration with fictional data.
+
+| My tickets | Admin queue |
+|---|---|
+| ![My tickets](screenshots/day9/day9-my-tickets.png) | ![Admin queue](screenshots/day9/day9-admin-tickets.png) |
+| ![Ticket reply](screenshots/day9/day9-ticket-reply.png) | ![Audit log](screenshots/day9/day9-audit-log.png) |
